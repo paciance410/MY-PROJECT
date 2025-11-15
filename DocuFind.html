@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuFind - Reuniting People with Their Documents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #4CAF50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Landing Page Styles */
+        .landing {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .nav-auth-btn {
+            background: white;
+            color: var(--primary);
+            padding: 0.6rem 1.5rem;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .nav-auth-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 5rem 5% 3rem;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInDown 0.8s;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeIn 1s;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 4rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Auth Container (Login/Signup) */
+        .auth-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container.active {
+            display: flex;
+        }
+
+        .auth-box {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-auth {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .close-auth:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .auth-body {
+            padding: 2rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            background: var(--light);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        /* App Container */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            background: var(--light);
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .app-nav {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 5%;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .form-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .document-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .doc-type {
+            font-size: 2rem;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-lost {
+            background: #ffe0e0;
+            color: var(--danger);
+        }
+
+        .status-found {
+            background: #e0f5e0;
+            color: var(--success);
+        }
+
+        .card-body h3 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .contact-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .contact-btn:hover {
+            background: var(--secondary);
+        }
+
+        .search-bar {
+            background: white;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .close-modal {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .app-nav {
+                width: 100%;
+            }
+
+            .app-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing" id="landingPage">
+        <nav class="navbar">
+            <div class="logo">
+                📄 DocuFind
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><button class="nav-auth-btn" onclick="showAuth('login')">Login / Sign Up</button></li>
+            </ul>
+        </nav>
+
+        <div class="hero">
+            <h1>Lost Your Documents?</h1>
+            <p>Connecting people who lost important documents with those who found them</p>
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="showAuth('signup')">Get Started</button>
+                <button class="btn btn-secondary" onclick="showAuth('login')">Sign In</button>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Report Lost Documents</h3>
+                <p>Quickly report your lost ID, passport, or other important documents with detailed information</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Instant Matching</h3>
+                <p>Our system matches lost and found documents to reunite you with your belongings</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Private</h3>
+                <p>Your personal information is protected. Contact details are only shared when there's a match</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Location-Based</h3>
+                <p>Find documents lost in your area with our location-based search feature</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✉️</div>
+                <h3>Direct Communication</h3>
+                <p>Connect directly with the person who found your documents through our secure system</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎉</div>
+                <h3>Success Stories</h3>
+                <p>Join thousands of people who have been reunited with their important documents</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Container (Login/Signup) -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <div class="auth-header">
+                <span class="close-auth" onclick="closeAuth()">&times;</span>
+                <h2>Welcome to DocuFind</h2>
+                <p>Your trusted platform for document recovery</p>
+            </div>
+            <div class="auth-body">
+                <div class="alert" id="authAlert"></div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                    <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+                </div>
+
+                <!-- Login Form -->
+                <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" required name="email" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" required name="password" placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="submit-btn">Login</button>
+                </form>
+
+                <!-- Signup Form -->
+                <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" required name="fullName" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" required name="email" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" required name="phone" placeholder="+250 788 123 456">
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" required name="password" placeholder="Min. 6 characters" minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password *</label>
+                        <input type="password" required name="confirmPassword" placeholder="Re-enter password" minlength="6">
+                    </div>
+                    <button type="submit" class="submit-btn">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <header class="app-header">
+            <div class="logo">📄 DocuFind</div>
+            <nav class="app-nav">
+                <button class="tab-btn active" onclick="showSection('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="showSection('reportLost')">Report Lost</button>
+                <button class="tab-btn" onclick="showSection('reportFound')">Report Found</button>
+                <button class="tab-btn" onclick="showSection('browse')">Browse</button>
+            </nav>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span id="userName">User</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Dashboard</h2>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="lostCount">0</div>
+                        <div class="stat-label">Lost Documents</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="foundCount">0</div>
+                        <div class="stat-label">Found Documents</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="matchedCount">0</div>
+                        <div class="stat-label">Successful Matches</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem; color: var(--dark);">Recent Activity</h3>
+                <div class="cards-grid" id="recentActivity"></div>
+            </section>
+
+            <!-- Report Lost Section -->
+            <section id="reportLost" class="section">
+                <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Report Lost Document</h2>
+                <div class="form-container">
+                    <form onsubmit="handleLostReport(event)">
+                        <div class="form-group">
+                            <label>Document Type *</label>
+                            <select required name="docType">
+                                <option value="">Select document type</option>
+                                <option value="ID Card">National ID Card</option>
+                                <option value="Passport">Passport</option>
+                                <option value="Driver's License">Driver's License</option>
+                                <option value="Student ID">Student ID</option>
+                                <option value="Credit Card">Credit/Debit Card</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Your Name *</label>
+                                <input type="text" required name="name" placeholder="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label>Document Number (Last 4 digits) *</label>
+                                <input type="text" required name="docNumber" placeholder="****1234" maxlength="8">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Location Where Lost *</label>
+                            <input type="text" required name="location" placeholder="e.g., Kigali City Center">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date Lost *</label>
+                            <input type="date" required name="dateLost">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Details</label>
+                            <textarea name="description" placeholder="Describe any distinctive features or circumstances..."></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Submit Lost Report</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Report Found Section -->
+            <section id="reportFound" class="section">
+                <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Report Found Document</h2>
+                <div class="form-container">
+                    <form onsubmit="handleFoundReport(event)">
+                        <div class="form-group">
+                            <label>Document Type *</label>
+                            <select required name="docType">
+                                <option value="">Select document type</option>
+                                <option value="ID Card">National ID Card</option>
+                                <option value="Passport">Passport</option>
+                                <option value="Driver's License">Driver's License</option>
+                                <option value="Student ID">Student ID</option>
+                                <option value="Credit Card">Credit/Debit Card</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name on Document</label>
+                                <input type="text" name="ownerName" placeholder="Name visible on document">
+                            </div>
+                            <div class="form-group">
+                                <label>Document Number (Last 4 digits)</label>
+                                <input type="text" name="docNumber" placeholder="****1234" maxlength="8">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Location Where Found *</label>
+                            <input type="text" required name="location" placeholder="e.g., Near KG 11 Ave">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date Found *</label>
+                            <input type="date" required name="dateFound">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Details</label>
+                            <textarea name="description" placeholder="Describe the document or where you found it..."></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-btn">Submit Found Report</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Browse Section -->
+            <section id="browse" class="section">
+                <h2 style="margin-bottom: 1.5rem; color: var(--dark);">Browse Documents</h2>
+                
+                <div class="search-bar">
+                    <input type="text" placeholder="🔍 Search by document type, location, or date..." oninput="filterDocuments(this.value)">
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                    <button class="tab-btn active" onclick="filterByStatus('all')">All</button>
+                    <button class="tab-btn" onclick="filterByStatus('lost')">Lost</button>
+                    <button class="tab-btn" onclick="filterByStatus('found')">Found</button>
+                </div>
+
+                <div class="cards-grid" id="browseCards"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Contact Information</h3>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let documents = { lost: [], found: [] };
+        let currentFilter = 'all';
+
+        // Initialize on page load
+        window.onload = function() {
+            checkAuth();
+            setMaxDate();
+        };
+
+        // Check if user is logged in
+        function checkAuth() {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showApp();
+            }
+        }
+
+        // Show Auth Modal
+        function showAuth(tab) {
+            document.getElementById('authContainer').classList.add('active');
+            if (tab === 'signup') {
+                switchAuthTab('signup');
+            } else {
+                switchAuthTab('login');
+            }
+        }
+
+        // Close Auth Modal
+        function closeAuth() {
+            document.getElementById('authContainer').classList.remove('active');
+            hideAlert();
+        }
+
+        // Switch between login and signup tabs
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabs = document.querySelectorAll('.auth-tab');
+
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                signupForm.classList.remove('active');
+                tabs[0].classList.add('active');
+            } else {
+                signupForm.classList.add('active');
+                loginForm.classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+            hideAlert();
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alert = document.getElementById('authAlert');
+            alert.textContent = message;
+            alert.className = `alert ${type} show`;
+        }
+
+        // Hide alert message
+        function hideAlert() {
+            const alert = document.getElementById('authAlert');
+            alert.classList.remove('show');
+        }
+
+        // Handle Signup
+        function handleSignup(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            const fullName = formData.get('fullName');
+            const email = formData.get('email');
+            const phone = formData.get('phone');
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+
+            // Validation
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match!', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters long!', 'error');
+                return;
+            }
+
+            // Get existing users
+            let users = JSON.parse(localStorage.getItem('docuFindUsers') || '[]');
+
+            // Check if email already exists
+            if (users.some(u => u.email === email)) {
+                showAlert('Email already registered! Please login.', 'error');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                fullName,
+                email,
+                phone,
+                password,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('docuFindUsers', JSON.stringify(users));
+
+            showAlert('Account created successfully! Logging you in...', 'success');
+            
+            setTimeout(() => {
+                currentUser = newUser;
+                localStorage.setItem('currentUser', JSON.stringify(newUser));
+                closeAuth();
+                showApp();
+            }, 1500);
+        }
+
+        // Handle Login
+        function handleLogin(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            const email = formData.get('email');
+            const password = formData.get('password');
+
+            // Get users
+            const users = JSON.parse(localStorage.getItem('docuFindUsers') || '[]');
+
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                showAlert('Login successful! Welcome back!', 'success');
+                
+                setTimeout(() => {
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    closeAuth();
+                    showApp();
+                }, 1000);
+            } else {
+                showAlert('Invalid email or password!', 'error');
+            }
+        }
+
+        // Show App
+        function showApp() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('appContainer').classList.add('active');
+            
+            // Update user info
+            const userName = document.getElementById('userName');
+            const userAvatar = document.getElementById('userAvatar');
+            
+            userName.textContent = currentUser.fullName;
+            userAvatar.textContent = currentUser.fullName.charAt(0).toUpperCase();
+            
+            initApp();
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                
+                document.getElementById('appContainer').classList.remove('active');
+                document.getElementById('landingPage').style.display = 'block';
+                
+                // Reset forms
+                document.querySelectorAll('form').forEach(form => form.reset());
+            }
+        }
+
+        // Initialize App
+        function initApp() {
+            const stored = localStorage.getItem('docuFindData');
+            if (stored) {
+                documents = JSON.parse(stored);
+            } else {
+                // Sample data
+                documents.lost.push({
+                    id: Date.now(),
+                    type: 'ID Card',
+                    name: 'Jean Uwimana',
+                    docNumber: '****5678',
+                    location: 'Kigali City Center',
+                    date: '2025-11-10',
+                    description: 'Lost near MTN building',
+                    userId: 'sample',
+                    status: 'lost'
+                });
+
+                documents.found.push({
+                    id: Date.now() + 1,
+                    type: 'Passport',
+                    ownerName: 'Marie Mukandayisenga',
+                    docNumber: '****9012',
+                    location: 'Kimironko Market',
+                    date: '2025-11-12',
+                    description: 'Found near bus station',
+                    userId: 'sample',
+                    status: 'found'
+                });
+            }
+            
+            updateDashboard();
+            updateBrowse();
+        }
+
+        // Section navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.app-nav .tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Handle lost document report
+        function handleLostReport(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            const lostDoc = {
+                id: Date.now(),
+                type: formData.get('docType'),
+                name: formData.get('name'),
+                docNumber: formData.get('docNumber'),
+                location: formData.get('location'),
+                date: formData.get('dateLost'),
+                description: formData.get('description'),
+                userId: currentUser.id,
+                userEmail: currentUser.email,
+                userPhone: currentUser.phone,
+                status: 'lost'
+            };
+
+            documents.lost.push(lostDoc);
+            saveData();
+            event.target.reset();
+            
+            alert('✅ Lost document reported successfully! We will notify you if anyone finds a match.');
+            showSection('dashboard');
+            updateDashboard();
+            updateBrowse();
+        }
+
+        // Handle found document report
+        function handleFoundReport(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            const foundDoc = {
+                id: Date.now(),
+                type: formData.get('docType'),
+                ownerName: formData.get('ownerName'),
+                docNumber: formData.get('docNumber'),
+                location: formData.get('location'),
+                date: formData.get('dateFound'),
+                description: formData.get('description'),
+                userId: currentUser.id,
+                finderEmail: currentUser.email,
+                finderPhone: currentUser.phone,
+                finderName: currentUser.fullName,
+                status: 'found'
+            };
+
+            documents.found.push(foundDoc);
+            saveData();
+            event.target.reset();
+            
+            alert('✅ Found document reported successfully! The owner can now see it and contact you.');
+            showSection('dashboard');
+            updateDashboard();
+            updateBrowse();
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('docuFindData', JSON.stringify(documents));
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            document.getElementById('lostCount').textContent = documents.lost.length;
+            document.getElementById('foundCount').textContent = documents.found.length;
+            
+            let matches = 0;
+            documents.lost.forEach(lost => {
+                documents.found.forEach(found => {
+                    if (lost.type === found.type && lost.docNumber === found.docNumber) {
+                        matches++;
+                    }
+                });
+            });
+            document.getElementById('matchedCount').textContent = matches;
+
+            const recentActivity = document.getElementById('recentActivity');
+            const allDocs = [...documents.lost, ...documents.found]
+                .sort((a, b) => b.id - a.id)
+                .slice(0, 6);
+            
+            if (allDocs.length === 0) {
+                recentActivity.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No documents reported yet. Be the first to report!</p>
+                    </div>
+                `;
+            } else {
+                recentActivity.innerHTML = allDocs.map(doc => createDocumentCard(doc)).join('');
+            }
+        }
+
+        // Update browse section
+        function updateBrowse() {
+            const browseCards = document.getElementById('browseCards');
+            let allDocs = [];
+
+            if (currentFilter === 'all') {
+                allDocs = [...documents.lost, ...documents.found];
+            } else if (currentFilter === 'lost') {
+                allDocs = documents.lost;
+            } else if (currentFilter === 'found') {
+                allDocs = documents.found;
+            }
+
+            allDocs.sort((a, b) => b.id - a.id);
+
+            if (allDocs.length === 0) {
+                browseCards.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>No documents found. Try adjusting your filters.</p>
+                    </div>
+                `;
+            } else {
+                browseCards.innerHTML = allDocs.map(doc => createDocumentCard(doc)).join('');
+            }
+        }
+
+        // Create document card
+        function createDocumentCard(doc) {
+            const icon = getDocumentIcon(doc.type);
+            const statusClass = doc.status === 'lost' ? 'status-lost' : 'status-found';
+            const statusText = doc.status === 'lost' ? 'Lost' : 'Found';
+            const displayName = doc.status === 'lost' ? doc.name : (doc.ownerName || 'Unknown Owner');
+
+            return `
+                <div class="document-card">
+                    <div class="card-header">
+                        <div class="doc-type">${icon}</div>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>${doc.type}</h3>
+                        <div class="card-info">
+                            <div class="info-row">
+                                <span>👤</span>
+                                <span>${displayName}</span>
+                            </div>
+                            <div class="info-row">
+                                <span>📍</span>
+                                <span>${doc.location}</span>
+                            </div>
+                            <div class="info-row">
+                                <span>📅</span>
+                                <span>${formatDate(doc.date)}</span>
+                            </div>
+                            ${doc.docNumber ? `
+                            <div class="info-row">
+                                <span>🔢</span>
+                                <span>Ends with: ${doc.docNumber}</span>
+                            </div>
+                            ` : ''}
+                            ${doc.description ? `
+                            <div class="info-row">
+                                <span>📝</span>
+                                <span>${doc.description}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <button class="contact-btn" onclick='showContact(${JSON.stringify(doc).replace(/'/g, "&#39;")})'>
+                            Contact ${doc.status === 'lost' ? 'Owner' : 'Finder'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Get document icon
+        function getDocumentIcon(type) {
+            const icons = {
+                'ID Card': '🪪',
+                'Passport': '🛂',
+                "Driver's License": '🚗',
+                'Student ID': '🎓',
+                'Credit Card': '💳',
+                'Other': '📄'
+            };
+            return icons[type] || '📄';
+        }
+
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Show contact modal
+        function showContact(doc) {
+            const modal = document.getElementById('contactModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            const contactInfo = doc.status === 'lost' 
+                ? { phone: doc.userPhone, email: doc.userEmail, name: doc.name }
+                : { phone: doc.finderPhone, email: doc.finderEmail, name: doc.finderName || 'Finder' };
+
+            modalBody.innerHTML = `
+                <div style="padding: 1rem 0;">
+                    <div style="margin-bottom: 1.5rem; padding: 1rem; background: var(--light); border-radius: 10px;">
+                        <h4 style="color: var(--dark); margin-bottom: 0.5rem;">${doc.type}</h4>
+                        <p style="color: #666; font-size: 0.9rem;">📍 ${doc.location}</p>
+                        <p style="color: #666; font-size: 0.9rem;">📅 ${formatDate(doc.date)}</p>
+                    </div>
+                    
+                    <h4 style="margin-bottom: 1rem; color: var(--dark);">Contact Details:</h4>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="padding: 1rem; background: var(--light); border-radius: 10px;">
+                            <div style="color: #666; font-size: 0.85rem; margin-bottom: 0.3rem;">Name</div>
+                            <div style="font-weight: 600; color: var(--dark);">${contactInfo.name}</div>
+                        </div>
+                        
+                        <div style="padding: 1rem; background: var(--light); border-radius: 10px;">
+                            <div style="color: #666; font-size: 0.85rem; margin-bottom: 0.3rem;">Phone</div>
+                            <div style="font-weight: 600; color: var(--primary);">
+                                <a href="tel:${contactInfo.phone}" style="color: var(--primary); text-decoration: none;">
+                                    ${contactInfo.phone}
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 1rem; background: var(--light); border-radius: 10px;">
+                            <div style="color: #666; font-size: 0.85rem; margin-bottom: 0.3rem;">Email</div>
+                            <div style="font-weight: 600; color: var(--primary);">
+                                <a href="mailto:${contactInfo.email}" style="color: var(--primary); text-decoration: none;">
+                                    ${contactInfo.email}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: #fff3cd; border-radius: 10px; border-left: 4px solid #ffc107;">
+                        <p style="color: #856404; font-size: 0.9rem; margin: 0;">
+                            ⚠️ <strong>Safety Tip:</strong> Meet in a public place and verify the document details before sharing personal information.
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('contactModal').classList.remove('active');
+        }
+
+        // Filter by status
+        function filterByStatus(status) {
+            currentFilter = status;
+            document.querySelectorAll('#browse .tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            updateBrowse();
+        }
+
+        // Filter documents by search
+        function filterDocuments(searchTerm) {
+            const browseCards = document.getElementById('browseCards');
+            let allDocs = [];
+
+            if (currentFilter === 'all') {
+                allDocs = [...documents.lost, ...documents.found];
+            } else if (currentFilter === 'lost') {
+                allDocs = documents.lost;
+            } else if (currentFilter === 'found') {
+                allDocs = documents.found;
+            }
+
+            if (searchTerm) {
+                searchTerm = searchTerm.toLowerCase();
+                allDocs = allDocs.filter(doc => {
+                    return doc.type.toLowerCase().includes(searchTerm) ||
+                           doc.location.toLowerCase().includes(searchTerm) ||
+                           doc.date.includes(searchTerm) ||
+                           (doc.description && doc.description.toLowerCase().includes(searchTerm)) ||
+                           (doc.name && doc.name.toLowerCase().includes(searchTerm)) ||
+                           (doc.ownerName && doc.ownerName.toLowerCase().includes(searchTerm));
+                });
+            }
+
+            if (allDocs.length === 0) {
+                browseCards.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>No documents match your search.</p>
+                    </div>
+                `;
+            } else {
+                browseCards.innerHTML = allDocs.map(doc => createDocumentCard(doc)).join('');
+            }
+        }
+
+        // Set max date to today
+        function setMaxDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                input.max = today;
+            });
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('contactModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
